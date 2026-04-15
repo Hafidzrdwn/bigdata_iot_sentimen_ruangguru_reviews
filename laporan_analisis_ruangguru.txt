@@ -1,0 +1,246 @@
+
+╔══════════════════════════════════════════════════════════════════════════════╗
+║         LAPORAN ANALISIS BIG DATA — RUANGGURU (PT. RUANG RAYA INDONESIA)    ║
+║                   Dihasilkan Otomatis oleh Pipeline Analitik                ║
+║                         Tanggal: 14 April 2026, 17:25 WIB            ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+BAGIAN C — DESAIN DATA LIFECYCLE: LAPORAN EKSEKUSI PIPELINE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+C.1 | DATA ACQUISITION
+  Sumber data    : Google Play Store — Ulasan Aplikasi Ruangguru (com.ruangguru.livestudents)
+  Metode         : Scraping via google-play-scraper library (Python)
+  Parameter      : lang='id', country='id', sort=Sort.NEWEST
+  Target         : 10,000 ulasan
+  Ulasan valid   : 5,742 ulasan (setelah proses cleaning & filtering)
+  Periode data   : April 2023 — April 2026
+
+C.2 | DATA STORAGE
+  Format simpan  : CSV (UTF-8 BOM encoding untuk kompatibilitas Excel)
+  Lapisan data   : Raw Layer → ruangguru_raw_reviews.csv
+                   Processed Layer → dalam memori Pandas DataFrame
+  Arsitektur     : Simulasi Data Lake (Raw Zone → Curated Zone)
+  Skala produksi : Dapat dimigrasi ke Google BigQuery / AWS S3 + Athena
+
+C.3 | DATA PROCESSING
+  Pipeline      : lowercase → emoji removal → URL stripping →
+                  karakter non-alfabet → normalisasi spasi → tokenisasi →
+                  stopword removal (Bahasa Indonesia, 59 kata)
+  Filter        : Ulasan < 4 kata dihapus (noise/spam)
+  Output        : Kolom review_clean, tokens, word_count
+
+C.4 | DATA ANALYSIS
+  Metode 1 — Sentiment Analysis:
+    Teknik       : Rating-based labeling (supervised proxy)
+    Skema        : Rating 4–5 → Positif | Rating 3 → Netral | Rating 1–2 → Negatif
+    Justifikasi  : Rating pengguna adalah ground truth sentimen yang paling akurat
+                   pada platform e-commerce/marketplace digital.
+
+  Metode 2 — Aspect-Based Opinion Mining:
+    Teknik       : Keyword matching (domain-specific lexicon)
+    Aspek        : UI/UX (26 kata kunci) |
+                   Konten (25 kata kunci)
+    Ekstensi     : Dapat diupgrade ke BERT-based Aspect Sentiment Analysis
+
+  Metode 3 — Text Frequency Analysis:
+    Teknik       : Term Frequency (TF) dengan Counter
+    Output       : Top-30 kata dominan pasca preprocessing
+
+C.5 | DATA VISUALIZATION
+  Chart 1 — Pie Chart   : Distribusi sentimen (Positif / Netral / Negatif)
+  Chart 2 — Bar Chart   : Sentimen berdasarkan aspek (UI/UX vs Konten)
+  Chart 3 — Freq Chart  : Top-30 kata frekuensi tinggi (pengganti Word Cloud)
+  Resolusi              : 300 DPI (publication-quality)
+  Format                : PNG (dapat diekspor ke PDF untuk laporan cetak)
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+BAGIAN E — SOLUSI & DAMPAK: ANALISIS STRATEGIS BERBASIS DATA
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+E.1 | KESIMPULAN STATISTIK DARI DATA
+
+Analisis terhadap 5,742 ulasan pengguna Ruangguru di Google Play Store
+menghasilkan beberapa temuan statistik yang signifikan secara strategis:
+
+  (a) Rating Rata-Rata Agregat
+      Ruangguru memperoleh rating rata-rata sebesar 4.05/5.00.
+      Nilai ini berada di atas ambang batas psikologis 4.0 yang secara industri
+      digunakan sebagai indikator kepuasan pengguna yang sehat (healthy user
+      satisfaction) pada platform aplikasi mobile kategori edukasi.
+
+  (b) Distribusi Sentimen
+      • Sentimen Positif :   4,244 ulasan ( 73.9%)
+      • Sentimen Netral  :     348 ulasan (  6.1%)
+      • Sentimen Negatif :   1,150 ulasan ( 20.0%)
+
+      Proporsi sentimen positif sebesar 73.9% mengindikasikan bahwa
+      mayoritas pengguna merasakan nilai manfaat dari platform Ruangguru.
+      Namun, sentimen negatif 20.0% yang setara dengan ±1,150 pengguna
+      tidak puas merupakan sinyal peringatan yang memerlukan intervensi
+      segera, mengingat setiap ulasan negatif di ekosistem digital berpotensi
+      mengurangi konversi trial-to-paid secara signifikan.
+
+  (c) Distribusi Aspek Ulasan
+      • Aspek UI/UX   :   7.8% dari total ulasan
+      • Aspek Konten  :  56.1% dari total ulasan
+      • Aspek Umum    :  36.0% dari total ulasan
+
+      Temuan ini mengungkap bahwa keluhan berbasis UI/UX (195 ulasan
+      negatif) dan konten (382 ulasan negatif) merupakan dua vektor
+      utama ketidakpuasan pengguna yang perlu diprioritaskan dalam roadmap
+      perbaikan produk Ruangguru.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+E.2 | IMPLIKASI BISNIS TERHADAP RUANGGURU
+
+Berdasarkan temuan data di atas, terdapat tiga implikasi bisnis kritis yang
+harus menjadi perhatian manajemen eksekutif Ruangguru:
+
+  IMPLIKASI 1 — RISIKO CHURN AKIBAT FRUSTRASI TEKNIS (UI/UX)
+  ─────────────────────────────────────────────────────────────
+  Keluhan teknis seperti crash, loading lambat, dan bug pasca-update yang
+  teridentifikasi dalam 195 ulasan negatif berbasis UI/UX berkorelasi
+  langsung dengan penurunan metrik Completion Rate dan Time Spent. Dalam
+  model bisnis EdTech berbasis subscription, penurunan kedua metrik tersebut
+  merupakan leading indicator (indikator awal) terjadinya churn dalam 30–90
+  hari ke depan. Dampak kumulatif pada Net Revenue Retention (NRR) dapat
+  menekan valuasi perusahaan menjelang target IPO 2026.
+
+  Rekomendasi Teknis: Implementasi A/B testing pada setiap sprint update,
+  penguatan crash analytics menggunakan Firebase Crashlytics, dan penetapan
+  Service Level Objective (SLO) dengan target crash-free session rate ≥ 99.5%.
+
+  IMPLIKASI 2 — INEFISIENSI KONVERSI DARI KELUHAN KONTEN
+  ─────────────────────────────────────────────────────────
+  Ulasan negatif berbasis konten (382 ulasan) yang menyoroti kualitas
+  audio video, keterbatasan soal latihan, dan keterlambatan respons guru
+  secara langsung merusak proses "consultative selling" yang menjadi inti
+  strategi konversi Trial-to-Paid Ruangguru. Calon pelanggan yang menemukan
+  ulasan ini di halaman Google Play akan mengalami peningkatan perceived risk
+  yang akan menurunkan conversion rate secara signifikan.
+
+  Rekomendasi Strategis: Penetapan KPI kualitas konten berupa minimum video
+  resolution (1080p), audio quality score, dan response time guru ≤ 24 jam
+  yang dimonitor melalui dashboard analitik real-time.
+
+  IMPLIKASI 3 — PELUANG DIFERENSIASI MELALUI PENGALAMAN HIBRIDA
+  ──────────────────────────────────────────────────────────────
+  Ulasan positif yang menonjolkan fitur tryout, roboguru, dan Brain Academy
+  mengkonfirmasi bahwa proposisi nilai utama Ruangguru terletak pada integrasi
+  ekosistem O2O (Online-to-Offline). Hal ini memperkuat argumen bahwa
+  investasi pada infrastruktur fisik Brain Academy tidak sekadar diversifikasi
+  produk, melainkan merupakan instrumen retensi struktural yang terukur
+  dalam data ulasan pengguna nyata.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+E.3 | SOLUSI YANG DIUSULKAN: SISTEM IoT TERPADU BRAIN ACADEMY
+
+Berdasarkan identifikasi data gap pada Bagian B (interaksi fisik di kelas
+Brain Academy tidak terdigitalisasi — "black box" analitik), penelitian ini
+mengusulkan arsitektur solusi Internet of Things (IoT) terintegrasi sebagai
+berikut:
+
+  SOLUSI 1 — SMART ATTENDANCE SYSTEM (SAS)
+  ─────────────────────────────────────────
+  Teknologi : RFID Reader + Kamera Face-ID berbasis ESP32-CAM
+  Fungsi    : Menggantikan presensi manual dengan verifikasi biometrik
+              real-time yang langsung tersinkronisasi ke LMS Ruangguru.
+  Data Gap  : Kehadiran fisik siswa, ketepatan waktu (punctuality trend)
+  Output    : Push notification otomatis ke orang tua, dashboard guru,
+              dan korelasi absensi vs skor tryout untuk prediksi churn.
+  Dampak KPI: Meningkatkan akurasi data kehadiran 100% (eliminasi titip absen)
+              dan memperkuat Net Revenue Retention melalui early intervention.
+
+  SOLUSI 2 — ENVIRONMENTAL TELEMETRY SYSTEM (ETS)
+  ─────────────────────────────────────────────────
+  Teknologi : Sensor MLX90614 (suhu inframerah), CO2 sensor MH-Z19,
+              Occupancy sensor PIR, termostat pintar terhubung HVAC
+  Fungsi    : Memantau kondisi lingkungan kelas secara real-time dan
+              mengoptimalkan suhu serta kualitas udara secara otomatis.
+  Data Gap  : Kondisi lingkungan fisik yang memengaruhi konsentrasi siswa
+  Output    : Dashboard efisiensi energi, laporan kualitas udara per kelas,
+              dan korelasi kondisi lingkungan vs performa akademik.
+  Dampak KPI: Reduksi biaya utilitas listrik hingga 25%, peningkatan
+              Completion Rate melalui optimasi kognitif lingkungan belajar.
+
+  SOLUSI 3 — SMART CLASSROOM INTERACTION CAPTURE (SCIC)
+  ────────────────────────────────────────────────────────
+  Teknologi : Smart Whiteboard (layar sentuh OCR-enabled), Edge Computing
+              Node (Raspberry Pi 4 per cabang), Federated Learning
+  Fungsi    : Merekam catatan kelas, interaksi guru-siswa, dan partisipasi
+              diskusi; memproses data secara lokal (edge) tanpa mengirim
+              data biometrik mentah ke cloud (privacy-preserving).
+  Data Gap  : Keterlibatan kinetik dan pemetaan sosial di kelas fisik
+  Output    : Catatan belajar digital tersinkronisasi ke akun ruangbelajar,
+              skor partisipasi kelas, dan rekomendasi materi remedial.
+  Dampak KPI: Peningkatan Feature Adoption (penggunaan fitur review materi)
+              dan Customer Satisfaction Score (CSAT) pasca kelas.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+E.4 | DAMPAK TERHADAP ORGANISASI & NILAI BISNIS / SOSIAL
+
+  DAMPAK OPERASIONAL
+  • Eliminasi "black box" analitik → profil siswa 360° (digital + fisik)
+  • Reduksi OpEx: penghematan biaya presensi manual dan utilitas energi
+  • Skalabilitas: arsitektur IoT dapat direplikasi ke 80+ cabang Brain Academy
+  • Peningkatan akurasi prediksi churn dengan data behavioral yang lebih kaya
+
+  DAMPAK PADA KPI BISNIS
+  • Net Revenue Retention (NRR): naik karena intervensi dini berbasis data
+  • Trial-to-Paid Conversion: meningkat melalui perbaikan UX berbasis feedback
+  • Customer Acquisition Cost (CAC): turun karena NPS yang lebih tinggi
+    mendorong word-of-mouth organik dari orang tua yang puas
+  • ARPA (Average Revenue per Account): naik melalui upsell berbasis analitik
+    prediktif ("siswa ini berpotensi upgrade ke paket Elite")
+
+  NILAI SOSIAL BAGI PENDIDIKAN INDONESIA
+  • Pemerataan akses kualitas bimbingan berbasis data, tidak hanya di kota besar
+  • Deteksi dini kesulitan belajar siswa sebelum mereka memutuskan berhenti
+  • Transparansi proses belajar kepada orang tua melalui notifikasi real-time
+  • Kontribusi pada perbaikan peringkat PISA Indonesia melalui personalisasi
+    pembelajaran berbasis Big Data yang terbukti meningkatkan learning outcomes
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+E.5 | KEPATUHAN TATA KELOLA DATA (DATA GOVERNANCE)
+
+Implementasi solusi IoT di atas wajib dilaksanakan dalam kerangka:
+  • UU No. 27 Tahun 2022 tentang Pelindungan Data Pribadi (UU PDP)
+  • PP No. 17 Tahun 2025 tentang Perlindungan Anak di Ranah Digital (COPR)
+
+Langkah kepatuhan utama:
+  ✓ Verifiable Parental Consent sebelum aktivasi fitur biometrik
+  ✓ On-device data scrambling pada kamera Edge Computing (privacy-preserving)
+  ✓ Data Protection Impact Assessment (DPIA) wajib sebelum instalasi IoT baru
+  ✓ Privacy by Default: pengaturan privasi tertinggi sebagai default akun
+  ✓ Deadline kepatuhan penuh: Maret 2027 sesuai mandat PP 17/2025
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+KESIMPULAN
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Analisis Big Data terhadap 5,742 ulasan pengguna Ruangguru mengkonfirmasi
+bahwa kekuatan utama platform ini terletak pada ekosistem pembelajaran hibrida
+yang membentang antara ranah digital dan fisik. Dengan sentimen positif
+73.9%, fondasi kepuasan pelanggan telah terbentuk — namun 20.0%
+sentimen negatif yang terkonsentrasi pada isu teknis UI/UX dan kualitas konten
+merupakan celah strategis yang harus disumbat untuk mempertahankan lintasan
+pertumbuhan menuju target IPO 2026.
+
+Arsitektur solusi IoT yang diusulkan — Smart Attendance System, Environmental
+Telemetry System, dan Smart Classroom Interaction Capture — secara holistik
+menutup data gap operasional yang selama ini menjadi "kotak hitam" analitik
+di fasilitas fisik Brain Academy. Fusi Big Data dari dimensi digital (aplikasi
+ruangbelajar) dan dimensi fisik (sensor IoT cabang) akan memungkinkan
+Ruangguru membangun profil pembelajaran siswa yang benar-benar komprehensif,
+sebagai fondasi kompetitif yang sulit ditiru oleh pemain EdTech manapun.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  Pipeline Version : 1.0.0  |  Dihasilkan: 14 April 2026, 17:25 WIB
+  Dataset          : 5,742 ulasan valid  |  Rating rata-rata: 4.05/5.00
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
